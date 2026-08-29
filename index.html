@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifier - CBE & Telebirr</title>
+    <link rel="icon" type="image/x-icon"
+        href="https://media.licdn.com/dms/image/v2/C4E0BAQHCgkEymt1qLw/company-logo_200_200/company-logo_200_200/0/1630622377221?e=2147483647&v=beta&t=l--VwhnuVDejHwCjvqauI-msqoBWbkivoMkZf_EHHlw">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-md rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+        <div class="p-6 text-center border-b border-gray-100">
+            <h1 class="text-2xl font-bold text-gray-800">Verifier</h1>
+        </div>
+        <h2 class="text-center text-gray-500">Select payment method</h2>
+        <div class="flex gap-2 m-4">
+            <button onclick="switchTab('telebirr')" id="btn-telebirr"
+                class="flex-1 py-3 text-sm font-bold rounded-xl bg-blue-600 text-white shadow-md border-2 border-blue-600 transition-all">Telebirr</button>
+            <button onclick="switchTab('cbe')" id="btn-cbe"
+                class="flex-1 py-3 text-sm font-bold rounded-xl bg-white text-gray-600 border-2 border-gray-200 hover:border-purple-200 transition-all">CBE</button>
+        </div>
+
+        <div id="telebirr-content" class="p-6 pt-2">
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Telebirr TR
+                Number</label>
+            <div class="relative mb-4">
+                <input type="text" id="telebirr-tr" placeholder="Enter Reference No..."
+                    class="w-full p-3 pr-10 border-2 border-gray-200 rounded-lg outline-none focus:border-blue-500 transition-all font-mono">
+                <button onclick="clearInput('telebirr')"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 bg-white rounded-full w-6 h-6 flex items-center justify-center text-xs">
+                    ✕
+                </button>
+            </div>
+            <button onclick="openReceipt('telebirr')"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-md transition-all flex items-center justify-center gap-2">
+                Open Receipt
+            </button>
+        </div>
+
+        <div id="cbe-content" class="p-6 pt-2 hidden">
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">CBE TR Number</label>
+            <div class="relative mb-4">
+                <input type="text" id="cbe-tr" placeholder="Enter Reference No..."
+                    class="w-full p-3 pr-10 border-2 border-gray-200 rounded-lg outline-none focus:border-purple-500 transition-all font-mono">
+                <button onclick="clearInput('cbe')"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 bg-white rounded-full w-6 h-6 flex items-center justify-center text-xs">
+                    ✕
+                </button>
+            </div>
+            <button onclick="openReceipt('cbe')"
+                class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg shadow-md transition-all flex items-center justify-center gap-2">
+                Open Receipt
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(type) {
+            const isTelebirr = type === 'telebirr';
+
+            // Buttons
+            const btnTelebirr = document.getElementById('btn-telebirr');
+            const btnCbe = document.getElementById('btn-cbe');
+
+            if (isTelebirr) {
+                btnTelebirr.className = "flex-1 py-3 text-sm font-bold rounded-xl bg-blue-600 text-white shadow-md border-2 border-blue-600 transition-all";
+                btnCbe.className = "flex-1 py-3 text-sm font-bold rounded-xl bg-white text-gray-600 border-2 border-gray-200 hover:border-purple-500 transition-all";
+            } else {
+                btnTelebirr.className = "flex-1 py-3 text-sm font-bold rounded-xl bg-white text-gray-600 border-2 border-gray-200 hover:border-blue-500 transition-all";
+                btnCbe.className = "flex-1 py-3 text-sm font-bold rounded-xl bg-purple-600 text-white shadow-md border-2 border-purple-600 transition-all";
+            }
+
+            // Content
+            document.getElementById('telebirr-content').classList.toggle('hidden', !isTelebirr);
+            document.getElementById('cbe-content').classList.toggle('hidden', isTelebirr);
+        }
+
+        function clearInput(type) {
+            const input = document.getElementById(`${type}-tr`);
+            input.value = "";
+            input.focus();
+        }
+
+        async function openReceipt(type) {
+            const tr = document.getElementById(`${type}-tr`).value.trim();
+            if (!tr) return alert("Please enter TR number");
+
+            const btn = document.querySelector(`#${type}-content button`);
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = "opening...";
+
+            try {
+                const response = await fetch(`proxy.php?id=${encodeURIComponent(tr)}&type=${type}`);
+                if (response.ok) {
+                    window.open(`proxy.php?id=${encodeURIComponent(tr)}&type=${type}`, '_blank');
+                    document.getElementById(`${type}-tr`).value = "";
+                } else {
+                    alert("incorrect Transaction reference number");
+                }
+            } catch (error) {
+                alert("incorrect Transaction reference number");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') openReceipt(input.id.split('-')[0]);
+            });
+        });
+    </script>
+</body>
+
+</html>
